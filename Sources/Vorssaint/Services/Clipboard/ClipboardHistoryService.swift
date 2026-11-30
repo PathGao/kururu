@@ -686,8 +686,10 @@ final class ClipboardHistoryService: ObservableObject {
             // Preserve exclusion over the whole time since the previous
             // accepted check, including any read that expired in between.
             let excludedSource = ClipboardIgnoredApps.shared.excludedSourceSinceLastCheck()
-            guard result.changeCount > self.lastChangeCount else { return }
-            self.lastChangeCount = result.changeCount
+            guard let accepted = ClipboardHistoryChangeCount.accepted(
+                read: result.changeCount, since: sinceChangeCount, last: self.lastChangeCount
+            ) else { return }
+            self.lastChangeCount = accepted
             guard !excludedSource, let content = result.content else { return }
             switch content {
             case .files(let paths): self.promoteFiles(paths)
